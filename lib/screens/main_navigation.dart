@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import 'home/home_screen.dart';
-import 'activity/enhanced_activity_screen.dart';
+import 'finances/finances_screen.dart';
 import 'fields/fields_screen.dart';
 import 'journal/journal_screen.dart';
 
@@ -19,7 +19,7 @@ class MainNavigation extends StatelessWidget {
             index: appState.currentIndex,
             children: const [
               HomeScreen(),
-              EnhancedActivityScreen(),
+              FinancesScreen(),
               FieldsScreen(),
               JournalScreen(),
             ],

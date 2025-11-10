@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 
-class EnhancedActivityScreen extends StatefulWidget {
-  const EnhancedActivityScreen({super.key});
+class FinancesScreen extends StatefulWidget {
+  const FinancesScreen({super.key});
 
   @override
-  State<EnhancedActivityScreen> createState() => _EnhancedActivityScreenState();
+  State<FinancesScreen> createState() => _FinancesScreenState();
 }
 
-class _EnhancedActivityScreenState extends State<EnhancedActivityScreen> {
+class _FinancesScreenState extends State<FinancesScreen> {
   int selectedYear = 2025;
 
   // Data for multiple years
@@ -140,11 +140,11 @@ class _EnhancedActivityScreenState extends State<EnhancedActivityScreen> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // Yearly Report Title
+            // Finances Title
             Container(
               padding: const EdgeInsets.only(top: 20, bottom: 8),
               child: const Text(
-                'Yearly Report',
+                'Finances',
                 style: TextStyle(
                   fontSize: 32,
                   fontFamily: 'Brush Script MT',
@@ -154,14 +154,14 @@ class _EnhancedActivityScreenState extends State<EnhancedActivityScreen> {
               ),
             ),
 
-            // Report Description
+            // Finances Description
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
               child: const Text(
-                'Comprehensive annual financial performance report providing detailed analysis of farm operations, '
-                'including revenue streams, operational expenditures, savings trends, and profitability metrics. '
-                'This report offers strategic insights into monthly cash flow patterns, expense ratios, and year-over-year '
-                'growth trajectories to support informed decision-making and sustainable farm management.',
+                'Track your farm\'s financial performance with detailed analysis of income and expenses. '
+                'Monitor revenue streams, operational costs, savings trends, and profitability metrics. '
+                'Get insights into monthly cash flow patterns and year-over-year growth to make informed '
+                'financial decisions for sustainable farm management.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,

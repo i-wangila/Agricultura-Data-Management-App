@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
-import '../../providers/activity_provider.dart';
+import '../../providers/finances_provider.dart';
 import '../../providers/task_provider.dart';
 import '../../widgets/educational_content_widget.dart';
 import '../../widgets/weather_widget.dart';
@@ -564,7 +564,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // ignore: unused_element
   Widget _buildActivityCard(Map<String, dynamic> activity) {
-    final activityProvider = Provider.of<ActivityProvider>(
+    final financesProvider = Provider.of<FinancesProvider>(
       context,
       listen: false,
     );
@@ -601,14 +601,14 @@ class _HomeScreenState extends State<HomeScreen> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: activityProvider
+              color: financesProvider
                   .getActivityColor(activity['type'])
                   .withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Icon(
-              activityProvider.getActivityIcon(activity['type']),
-              color: activityProvider.getActivityColor(activity['type']),
+              financesProvider.getActivityIcon(activity['type']),
+              color: financesProvider.getActivityColor(activity['type']),
               size: 20,
             ),
           ),
@@ -865,11 +865,11 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           ElevatedButton(
             onPressed: () {
-              final activityProvider = Provider.of<ActivityProvider>(
+              final financesProvider = Provider.of<FinancesProvider>(
                 context,
                 listen: false,
               );
-              activityProvider.removeActivity(activity['id']);
+              financesProvider.removeActivity(activity['id']);
               Navigator.pop(context);
               ScaffoldMessenger.of(
                 context,

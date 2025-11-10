@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class ActivityProvider with ChangeNotifier {
+class FinancesProvider with ChangeNotifier {
   final List<Map<String, dynamic>> _activities = [];
 
   List<Map<String, dynamic>> get activities => _activities;

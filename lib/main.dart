@@ -5,7 +5,7 @@ import 'screens/main_navigation.dart';
 import 'screens/onboarding/onboarding_screen.dart';
 import 'providers/app_state.dart';
 import 'providers/auth_provider.dart';
-import 'providers/activity_provider.dart';
+import 'providers/finances_provider.dart';
 import 'providers/task_provider.dart';
 import 'providers/farm_records_provider.dart';
 import 'providers/resources_provider.dart';
@@ -27,7 +27,7 @@ class BritaApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => AppState()),
         ChangeNotifierProvider(create: (_) => AuthProvider()),
-        ChangeNotifierProvider(create: (_) => ActivityProvider()),
+        ChangeNotifierProvider(create: (_) => FinancesProvider()),
         ChangeNotifierProvider(create: (_) => TaskProvider()),
         ChangeNotifierProvider(create: (_) => FarmRecordsProvider()),
         ChangeNotifierProvider(create: (_) => ResourcesProvider()),
