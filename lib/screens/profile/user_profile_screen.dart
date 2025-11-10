@@ -20,6 +20,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   XFile? _profileImage;
   final ImagePicker _picker = ImagePicker();
 
+  @override
+  void initState() {
+    super.initState();
+    // Initialize with current profile image if available
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    if (authProvider.currentUser?.profileImageBytes != null) {
+      // We have a profile image from the provider, no need to set _profileImage
+      // as we'll use the provider's image directly
+    }
+  }
+
   Future<void> _pickImage(ImageSource source) async {
     try {
       final picked = await _picker.pickImage(
@@ -51,6 +62,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   void _showImageSourceActionSheet() {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final hasProfileImage =
+        _profileImage != null ||
+        authProvider.currentUser?.profileImageBytes != null;
+
     showModalBottomSheet<void>(
       context: context,
       builder: (context) => SafeArea(
@@ -72,6 +88,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 _pickImage(ImageSource.camera);
               },
             ),
+            if (hasProfileImage)
+              ListTile(
+                leading: const Icon(Icons.delete, color: Colors.red),
+                title: const Text('Remove photo'),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  _removeProfileImage();
+                },
+              ),
             ListTile(
               leading: const Icon(Icons.close),
               title: const Text('Cancel'),
@@ -215,38 +240,126 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   Widget _buildAvatarContent() {
-    if (_profileImage == null) {
-      return const Center(
-        child: Icon(Icons.person, size: 50, color: Colors.grey),
+    final authProvider = Provider.of<AuthProvider>(context);
+    final profileImageBytes = authProvider.currentUser?.profileImageBytes;
+
+    // Priority: newly picked image > stored profile image > default icon
+    if (_profileImage != null) {
+      if (kIsWeb) {
+        // web: XFile doesn't support File, so read bytes
+        return FutureBuilder<Uint8List>(
+          future: _profileImage!.readAsBytes(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.done &&
+                snapshot.hasData) {
+              return Image.memory(
+                snapshot.data!,
+                fit: BoxFit.cover,
+                width: 100,
+                height: 100,
+              );
+            }
+            return const Center(child: CircularProgressIndicator());
+          },
+        );
+      }
+
+      // mobile/desktop: use File
+      return Image.file(
+        File(_profileImage!.path),
+        fit: BoxFit.cover,
+        width: 100,
+        height: 100,
       );
     }
 
-    if (kIsWeb) {
-      // web: XFile doesn't support File, so read bytes
-      return FutureBuilder<Uint8List>(
-        future: _profileImage!.readAsBytes(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.done &&
-              snapshot.hasData) {
-            return Image.memory(
-              snapshot.data!,
-              fit: BoxFit.cover,
-              width: 100,
-              height: 100,
-            );
-          }
-          return const Center(child: CircularProgressIndicator());
+    // Check if we have a stored profile image
+    if (profileImageBytes != null && profileImageBytes.isNotEmpty) {
+      return Image.memory(
+        Uint8List.fromList(profileImageBytes),
+        fit: BoxFit.cover,
+        width: 100,
+        height: 100,
+      );
+    }
+
+    // Default icon
+    return const Center(
+      child: Icon(Icons.person, size: 50, color: Colors.grey),
+    );
+  }
+
+  Future<void> _removeProfileImage() async {
+    try {
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+
+      // Show confirmation dialog
+      final bool? confirmed = await showDialog<bool>(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            title: const Text(
+              'Remove Profile Photo',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+            content: const Text(
+              'Are you sure you want to remove your profile photo?',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(
+                  'Cancel',
+                  style: TextStyle(color: Colors.grey[600]),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red[600],
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: const Text('Remove'),
+              ),
+            ],
+          );
         },
       );
-    }
 
-    // mobile/desktop: use File
-    return Image.file(
-      File(_profileImage!.path),
-      fit: BoxFit.cover,
-      width: 100,
-      height: 100,
-    );
+      if (confirmed == true) {
+        // Clear local image
+        setState(() {
+          _profileImage = null;
+        });
+
+        // Remove from auth provider
+        await authProvider.removeProfileImage();
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Profile photo removed successfully'),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to remove profile photo: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 
   Widget _buildMenuOption(

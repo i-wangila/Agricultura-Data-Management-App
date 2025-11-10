@@ -71,10 +71,12 @@ class AuthProvider extends ChangeNotifier {
       return AuthResult.failure('No user logged in');
     }
 
+    // Store user ID before setting loading state
+    final userId = currentUser!.id;
     _setLoading();
 
     final result = await _authService.updateProfile(
-      userId: currentUser!.id,
+      userId: userId,
       fullName: fullName,
       email: email,
       phoneNumber: phoneNumber,
@@ -96,10 +98,12 @@ class AuthProvider extends ChangeNotifier {
       return AuthResult.failure('No user logged in');
     }
 
+    // Store user ID before setting loading state
+    final userId = currentUser!.id;
     _setLoading();
 
     final result = await _authService.changePassword(
-      userId: currentUser!.id,
+      userId: userId,
       currentPassword: currentPassword,
       newPassword: newPassword,
     );
@@ -135,6 +139,27 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  // Removes the current user's profile image
+  Future<void> removeProfileImage() async {
+    if (currentUser == null) return;
+
+    // Optimistically update in-memory user so UI updates fast
+    final optimistic = currentUser!.copyWith(profileImageBytes: null);
+    _authState = _authState.copyWith(user: optimistic);
+    notifyListeners();
+
+    // Persist via AuthService; if persistence succeeds use returned user
+    try {
+      final updated = await _authService.removeProfileImage(currentUser!.id);
+      if (updated != null) {
+        _authState = _authState.copyWith(user: updated);
+        notifyListeners();
+      }
+    } catch (e) {
+      // ignore persistence errors for now; UI already updated optimistically
+    }
+  }
+
   void clearError() {
     if (_authState.errorMessage != null) {
       _authState = _authState.copyWith(errorMessage: null);
@@ -143,7 +168,8 @@ class AuthProvider extends ChangeNotifier {
   }
 
   void _setLoading() {
-    _authState = AuthState.loading();
+    // Preserve the current user when setting loading state
+    _authState = _authState.copyWith(status: AuthStatus.loading);
     notifyListeners();
   }
 

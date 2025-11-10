@@ -48,51 +48,47 @@ class FieldContentProvider extends ChangeNotifier {
     return [
       FieldContentCard(
         id: 'crops_1',
-        title: 'AGRICULTURE',
-        description: 'PRESENTATION TEMPLATE',
-        imageUrl:
-            'https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=800',
+        title: 'Rice Field',
+        description:
+            'Premium Basmati rice cultivation. Wet season crop requiring flooded fields. Field size: 2.5 hectares. High yield variety with excellent grain quality.',
         type: CardType.imageBackground,
+        tag: '2.5 ha',
         priority: 5,
       ),
       FieldContentCard(
         id: 'crops_2',
-        title: 'ORGANIC FARMING',
+        title: 'Carrot Field',
         description:
-            'Organic farming is an agricultural practice that emphasizes the use of natural processes and materials.',
-        imageUrl:
-            'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=800',
-        tag: '#agriculture',
+            'Organic carrot cultivation using natural fertilizers. Cool season root vegetable. Field size: 1.8 hectares. Rich in beta-carotene and vitamins.',
+        tag: '1.8 ha',
         type: CardType.featured,
         priority: 4,
       ),
       FieldContentCard(
         id: 'crops_3',
-        title: 'CROPS ORGANIC FARM',
-        description: '',
-        imageUrl:
-            'https://images.unsplash.com/photo-1592841200221-a6898f307baa?w=800',
+        title: 'Tomatoes Field',
+        description:
+            'Hybrid tomato varieties for fresh market. Warm season crop with drip irrigation. Field size: 3.2 hectares. High productivity with disease resistance.',
         type: CardType.standard,
+        tag: '3.2 ha',
         priority: 3,
       ),
       FieldContentCard(
         id: 'crops_4',
-        title: 'The Future of FARMING',
+        title: 'Maize Field',
         description:
-            'This presentation explores the key aspects of modern farming, focusing on sustainable practices, technology-driven solutions, and the role of technology and farming in economic and social impacts.',
-        imageUrl:
-            'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=800',
+            'Modern maize cultivation with precision farming techniques. Main season cereal crop. Field size: 4.7 hectares. High-yielding hybrid varieties for grain production.',
         type: CardType.imageBackground,
+        tag: '4.7 ha',
         priority: 2,
       ),
       FieldContentCard(
         id: 'crops_5',
-        title: 'Welcome to Our Farm',
+        title: 'Wheat Field',
         description:
-            'Begin your journey where every ingredient is grown with care and respect for nature.',
-        imageUrl:
-            'https://images.unsplash.com/photo-1615485500834-bc10199bc727?w=800',
+            'Winter wheat cultivation for flour production. Cool season cereal crop. Field size: 6.1 hectares. Drought-resistant varieties with excellent baking quality.',
         type: CardType.imageBackground,
+        tag: '6.1 ha',
         priority: 1,
       ),
     ];
@@ -102,61 +98,56 @@ class FieldContentProvider extends ChangeNotifier {
     return [
       FieldContentCard(
         id: 'animals_1',
-        title: 'Sheep Farming',
+        title: 'Sheep Field',
         description:
-            'Sheep are raised for their wool, meat, and milk. They are gentle animals that thrive in various climates.',
-        imageUrl:
-            'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=800',
+            'Dorper and Merino sheep breeds for wool and meat production. Grazing area: 3.5 hectares. 120 head capacity with rotational grazing system.',
         type: CardType.standard,
+        tag: '3.5 ha',
         priority: 6,
       ),
       FieldContentCard(
         id: 'animals_2',
-        title: 'Goat Rearing',
+        title: 'Cattle Field',
         description:
-            'Goats are versatile farm animals known for their milk, meat, and ability to adapt to different environments.',
-        imageUrl:
-            'https://images.unsplash.com/photo-1594629474084-b3a1e2f7c1e9?w=800',
-        type: CardType.standard,
+            'Holstein and Jersey dairy cattle for milk production. Pasture area: 8.2 hectares. 45 head capacity with modern milking facilities.',
+        type: CardType.featured,
+        tag: '8.2 ha',
         priority: 5,
       ),
       FieldContentCard(
         id: 'animals_3',
-        title: 'Agriculture\nPresentation',
+        title: 'Pig Field',
         description:
-            'Let\'s dive into the world of farming and learn about the different crops, animals, and techniques used in agriculture.',
-        imageUrl:
-            'https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=800',
+            'Large White and Landrace pigs for pork production. Housing area: 2.1 hectares. 80 head capacity with climate-controlled facilities.',
         type: CardType.imageBackground,
+        tag: '2.1 ha',
         priority: 4,
       ),
       FieldContentCard(
         id: 'animals_4',
-        title: 'The\nLivestock\nIndustry',
-        description: 'AGROWAN INDUSTRIES',
-        imageUrl:
-            'https://images.unsplash.com/photo-1560493676-04071c5f467b?w=800',
+        title: 'Horses Field',
+        description:
+            'Arabian and Thoroughbred horses for riding and breeding. Paddock area: 5.7 hectares. 12 head capacity with stable facilities.',
         type: CardType.featured,
+        tag: '5.7 ha',
         priority: 3,
       ),
       FieldContentCard(
         id: 'animals_5',
-        title: 'Agriculture\nTechnology',
-        description: 'Discover how technology is transforming modern farming',
-        imageUrl:
-            'https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=800',
+        title: 'Goat Field',
+        description:
+            'Boer and Saanen goats for meat and milk production. Grazing area: 2.8 hectares. 95 head capacity with shelter facilities.',
         type: CardType.imageBackground,
+        tag: '2.8 ha',
         priority: 2,
       ),
       FieldContentCard(
         id: 'animals_6',
-        title: 'Dairy Farm',
+        title: 'Rabbit Field',
         description:
-            'Grow your dairy business with our\nfresh and organic dairy products',
-        imageUrl:
-            'https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=800',
-        tag: 'Free',
-        type: CardType.featured,
+            'New Zealand White and Californian rabbits for meat production. Housing area: 0.9 hectares. 200 head capacity with hutch systems.',
+        tag: '0.9 ha',
+        type: CardType.standard,
         priority: 1,
       ),
     ];
@@ -166,68 +157,65 @@ class FieldContentProvider extends ChangeNotifier {
     return [
       FieldContentCard(
         id: 'poultry_1',
-        title: 'AGRICULTURE',
+        title: 'Chicken',
         description:
-            'Agri-tech, or agricultural technology, is a term evolving field that blends traditional farming with innovations such as artificial intelligence, biotechnology, and robotics.',
-        imageUrl:
-            'https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=800',
+            'Rhode Island Red and Leghorn chickens for egg and meat production. Housing area: 850 square meters. 500 bird capacity with automated feeding systems.',
         type: CardType.imageBackground,
+        tag: '850 m²',
         priority: 7,
       ),
       FieldContentCard(
         id: 'poultry_2',
-        title: 'FARM',
-        description: 'Animal Husbandry Product Processing',
-        imageUrl:
-            'https://images.unsplash.com/photo-1612170153139-6f881ff067e0?w=800',
+        title: 'Pigeons',
+        description:
+            'Racing and utility pigeons for breeding and sport. Loft area: 120 square meters. 200 pair capacity with flight training facilities.',
         type: CardType.featured,
+        tag: '120 m²',
         priority: 6,
       ),
       FieldContentCard(
         id: 'poultry_3',
-        title: 'FARMING',
-        description: 'ORGANIC',
-        imageUrl:
-            'https://images.unsplash.com/photo-1568526381923-caf3fd520382?w=800',
-        tag: 'ORGANIC',
+        title: 'Turkey',
+        description:
+            'Bronze and White turkey breeds for meat production. Housing area: 650 square meters. 150 bird capacity with outdoor access.',
+        tag: '650 m²',
         type: CardType.featured,
         priority: 5,
       ),
       FieldContentCard(
         id: 'poultry_4',
-        title: 'Living\nFarm Dream',
-        description: '',
-        imageUrl:
-            'https://images.unsplash.com/photo-1563281577-a7be47e20db9?w=800',
+        title: 'Duck',
+        description:
+            'Pekin and Khaki Campbell ducks for eggs and meat. Pond area: 400 square meters. 180 bird capacity with water access facilities.',
         type: CardType.standard,
+        tag: '400 m²',
         priority: 4,
       ),
       FieldContentCard(
         id: 'poultry_5',
-        title: 'Modern\nAgriculture',
+        title: 'Guinea Fowls',
         description:
-            'Agri-tech is a start-up that is using technology to improve farming',
-        imageUrl:
-            'https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=800',
+            'Pearl and White guinea fowls for pest control and meat. Free-range area: 300 square meters. 100 bird capacity with roosting facilities.',
         type: CardType.imageBackground,
+        tag: '300 m²',
         priority: 3,
       ),
       FieldContentCard(
         id: 'poultry_6',
-        title: 'SMART\nFARMING',
+        title: 'Quails',
         description:
-            'the Future of Agriculture|20|EXHIBITION HALL|15 NOVEMBER 2025|JAKARTA, INDONESIA',
+            'Japanese and Bobwhite quails for eggs and meat production. Housing area: 180 square meters. 400 bird capacity with specialized cages.',
         type: CardType.featured,
+        tag: '180 m²',
         priority: 2,
       ),
       FieldContentCard(
         id: 'poultry_7',
-        title: 'PRACTICAL\nFARMING GUIDE',
+        title: 'Ornamental Birds',
         description:
-            'This presentation explores practical farming ideas, techniques and tips for farmers who want to improve their farming practices.',
-        imageUrl:
-            'https://images.unsplash.com/photo-1444464666168-49d633b86797?w=800',
+            'Peacocks, pheasants, and exotic birds for breeding and display. Aviary area: 250 square meters. 30 bird capacity with specialized habitats.',
         type: CardType.standard,
+        tag: '250 m²',
         priority: 1,
       ),
     ];

@@ -31,6 +31,21 @@ class _ManageProfileScreenState extends State<ManageProfileScreen> {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final user = authProvider.currentUser;
 
+    // If no user is logged in, navigate back
+    if (user == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Please log in to manage your profile'),
+              backgroundColor: Colors.red,
+            ),
+          );
+          Navigator.pop(context);
+        }
+      });
+    }
+
     _fullNameController = TextEditingController(text: user?.fullName ?? '');
     _emailController = TextEditingController(text: user?.email ?? '');
     _phoneController = TextEditingController(text: user?.phoneNumber ?? '');
@@ -226,6 +241,15 @@ class _ManageProfileScreenState extends State<ManageProfileScreen> {
 
               // Change Password Section
               _buildSectionTitle('Change Password'),
+              const SizedBox(height: 8),
+              Text(
+                'Leave blank if you don\'t want to change your password',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey[600],
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
               const SizedBox(height: 16),
 
               _buildPasswordField(
@@ -235,6 +259,13 @@ class _ManageProfileScreenState extends State<ManageProfileScreen> {
                 onToggle: () => setState(
                   () => _obscureCurrentPassword = !_obscureCurrentPassword,
                 ),
+                validator: (value) {
+                  if (_newPasswordController.text.isNotEmpty &&
+                      (value == null || value.isEmpty)) {
+                    return 'Please enter your current password';
+                  }
+                  return null;
+                },
               ),
 
               const SizedBox(height: 16),
@@ -246,6 +277,10 @@ class _ManageProfileScreenState extends State<ManageProfileScreen> {
                 onToggle: () =>
                     setState(() => _obscureNewPassword = !_obscureNewPassword),
                 validator: (value) {
+                  if (_currentPasswordController.text.isNotEmpty &&
+                      (value == null || value.isEmpty)) {
+                    return 'Please enter a new password';
+                  }
                   if (value != null && value.isNotEmpty && value.length < 6) {
                     return 'Password must be at least 6 characters';
                   }
@@ -433,43 +468,71 @@ class _ManageProfileScreenState extends State<ManageProfileScreen> {
 
     try {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
+      bool passwordUpdated = false;
 
       // Update profile information
-      await authProvider.updateProfile(
-        fullName: _fullNameController.text,
-        email: _emailController.text,
-        phoneNumber: _phoneController.text,
-        location: _locationController.text,
+      final profileResult = await authProvider.updateProfile(
+        fullName: _fullNameController.text.trim(),
+        email: _emailController.text.trim(),
+        phoneNumber: _phoneController.text.trim(),
+        location: _locationController.text.trim(),
       );
+
+      if (!profileResult.success) {
+        throw Exception(
+          profileResult.errorMessage ?? 'Failed to update profile',
+        );
+      }
 
       // Update password if provided
       if (_currentPasswordController.text.isNotEmpty &&
           _newPasswordController.text.isNotEmpty) {
-        await authProvider.changePassword(
+        final passwordResult = await authProvider.changePassword(
           _currentPasswordController.text,
           _newPasswordController.text,
         );
 
-        // Clear password fields
-        _currentPasswordController.clear();
-        _newPasswordController.clear();
-        _confirmPasswordController.clear();
+        if (passwordResult.success) {
+          passwordUpdated = true;
+          // Clear password fields after successful update
+          _currentPasswordController.clear();
+          _newPasswordController.clear();
+          _confirmPasswordController.clear();
+        } else {
+          throw Exception(
+            passwordResult.errorMessage ?? 'Failed to change password',
+          );
+        }
       }
 
       if (mounted) {
+        String message = 'Profile updated successfully!';
+        if (passwordUpdated) {
+          message = 'Profile and password updated successfully!';
+        }
+
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Profile updated successfully!'),
+          SnackBar(
+            content: Text(message),
             backgroundColor: Colors.green,
+            duration: const Duration(seconds: 3),
           ),
         );
+
+        // Navigate back after successful update
+        Future.delayed(const Duration(milliseconds: 500), () {
+          if (mounted) {
+            Navigator.pop(context);
+          }
+        });
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error updating profile: $e'),
+            content: Text(e.toString().replaceAll('Exception: ', '')),
             backgroundColor: Colors.red,
+            duration: const Duration(seconds: 4),
           ),
         );
       }

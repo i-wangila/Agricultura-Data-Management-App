@@ -51,6 +51,8 @@ dependencies:
   # File & Image Handling
   file_picker: ^8.0.0+1
   image_picker: ^1.0.7
+  path_provider: ^2.1.1
+  path: ^1.8.3
   
   # URL Launcher
   url_launcher: ^6.2.4

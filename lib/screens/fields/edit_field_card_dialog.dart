@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import '../../models/field_content_models.dart';
 import '../../providers/field_content_provider.dart';
+import '../../services/image_service.dart';
 
 class EditFieldCardDialog extends StatefulWidget {
   final FieldContentCard card;
@@ -22,11 +22,9 @@ class EditFieldCardDialog extends StatefulWidget {
 class _EditFieldCardDialogState extends State<EditFieldCardDialog> {
   late TextEditingController _titleController;
   late TextEditingController _descriptionController;
-  late TextEditingController _imageUrlController;
   late TextEditingController _tagController;
-  late TextEditingController _priorityController;
-  final ImagePicker _picker = ImagePicker();
-  String? _selectedImagePath;
+  String? _currentImageUrl;
+  bool _isLoadingImage = false;
 
   @override
   void initState() {
@@ -35,72 +33,184 @@ class _EditFieldCardDialogState extends State<EditFieldCardDialog> {
     _descriptionController = TextEditingController(
       text: widget.card.description,
     );
-    _imageUrlController = TextEditingController(
-      text: widget.card.imageUrl ?? '',
-    );
     _tagController = TextEditingController(text: widget.card.tag ?? '');
-    _priorityController = TextEditingController(
-      text: widget.card.priority.toString(),
+    _currentImageUrl = widget.card.imageUrl;
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descriptionController.dispose();
+    _tagController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Edit ${widget.category.name.toUpperCase()}'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Image Section
+            _buildImageSection(),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _titleController,
+              decoration: const InputDecoration(
+                labelText: 'Title',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _descriptionController,
+              decoration: const InputDecoration(
+                labelText: 'Description',
+                border: OutlineInputBorder(),
+              ),
+              maxLines: 3,
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _tagController,
+              decoration: const InputDecoration(
+                labelText: 'Tag',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(onPressed: _saveChanges, child: const Text('Save')),
+      ],
     );
   }
 
-  Future<void> _pickImageFromCamera() async {
-    try {
-      final XFile? image = await _picker.pickImage(
-        source: ImageSource.camera,
-        maxWidth: 1920,
-        maxHeight: 1080,
-        imageQuality: 85,
-      );
-      if (image != null) {
-        setState(() {
-          _selectedImagePath = image.path;
-          _imageUrlController.text = image.path;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error taking photo: $e')));
-      }
-    }
+  Widget _buildImageSection() {
+    return Container(
+      width: double.infinity,
+      height: 200,
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey[300]!),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: _currentImageUrl != null
+          ? Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: _currentImageUrl!.startsWith('http')
+                      ? Image.network(
+                          _currentImageUrl!,
+                          width: double.infinity,
+                          height: 200,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return _buildPlaceholder();
+                          },
+                        )
+                      : Image.file(
+                          File(_currentImageUrl!),
+                          width: double.infinity,
+                          height: 200,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return _buildPlaceholder();
+                          },
+                        ),
+                ),
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit, color: Colors.white),
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.black.withValues(alpha: 0.6),
+                          padding: const EdgeInsets.all(8),
+                        ),
+                        onPressed: _showImageOptions,
+                      ),
+                      const SizedBox(width: 4),
+                      IconButton(
+                        icon: const Icon(Icons.delete, color: Colors.white),
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.red.withValues(alpha: 0.6),
+                          padding: const EdgeInsets.all(8),
+                        ),
+                        onPressed: _deleteImage,
+                      ),
+                    ],
+                  ),
+                ),
+                if (_isLoadingImage)
+                  Container(
+                    width: double.infinity,
+                    height: 200,
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Center(
+                      child: CircularProgressIndicator(color: Colors.white),
+                    ),
+                  ),
+              ],
+            )
+          : _isLoadingImage
+          ? Container(
+              width: double.infinity,
+              height: 200,
+              decoration: BoxDecoration(
+                color: Colors.grey[100],
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Center(child: CircularProgressIndicator()),
+            )
+          : InkWell(onTap: _showImageOptions, child: _buildPlaceholder()),
+    );
   }
 
-  Future<void> _pickImageFromGallery() async {
-    try {
-      final XFile? image = await _picker.pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1920,
-        maxHeight: 1080,
-        imageQuality: 85,
-      );
-      if (image != null) {
-        setState(() {
-          _selectedImagePath = image.path;
-          _imageUrlController.text = image.path;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error selecting image: $e')));
-      }
-    }
+  Widget _buildPlaceholder() {
+    return Container(
+      width: double.infinity,
+      height: 200,
+      decoration: BoxDecoration(
+        color: Colors.grey[100],
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.add_photo_alternate, size: 48, color: Colors.grey[400]),
+          const SizedBox(height: 8),
+          Text(
+            'Tap to add photo',
+            style: TextStyle(color: Colors.grey[600], fontSize: 14),
+          ),
+        ],
+      ),
+    );
   }
 
-  void _showImageSourceDialog() {
-    showDialog(
+  void _showImageOptions() {
+    showModalBottomSheet(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Choose Image Source'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
+        return SafeArea(
+          child: Wrap(
             children: [
               ListTile(
-                leading: const Icon(Icons.camera_alt, color: Color(0xFF4CAF50)),
+                leading: const Icon(Icons.photo_camera),
                 title: const Text('Take Photo'),
                 onTap: () {
                   Navigator.pop(context);
@@ -108,16 +218,22 @@ class _EditFieldCardDialogState extends State<EditFieldCardDialog> {
                 },
               ),
               ListTile(
-                leading: const Icon(
-                  Icons.photo_library,
-                  color: Color(0xFF4CAF50),
-                ),
+                leading: const Icon(Icons.photo_library),
                 title: const Text('Choose from Gallery'),
                 onTap: () {
                   Navigator.pop(context);
                   _pickImageFromGallery();
                 },
               ),
+              if (_currentImageUrl != null)
+                ListTile(
+                  leading: const Icon(Icons.delete, color: Colors.red),
+                  title: const Text('Remove Photo'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _deleteImage();
+                  },
+                ),
             ],
           ),
         );
@@ -125,187 +241,106 @@ class _EditFieldCardDialogState extends State<EditFieldCardDialog> {
     );
   }
 
-  @override
-  void dispose() {
-    _titleController.dispose();
-    _descriptionController.dispose();
-    _imageUrlController.dispose();
-    _tagController.dispose();
-    _priorityController.dispose();
-    super.dispose();
+  Future<void> _pickImageFromCamera() async {
+    setState(() {
+      _isLoadingImage = true;
+    });
+
+    try {
+      final String? imagePath = await ImageService.pickImageFromCamera();
+      if (imagePath != null) {
+        setState(() {
+          _currentImageUrl = imagePath;
+        });
+      }
+    } catch (e) {
+      _showErrorSnackBar('Failed to capture image: $e');
+    } finally {
+      setState(() {
+        _isLoadingImage = false;
+      });
+    }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      child: Container(
-        width: 600,
-        padding: const EdgeInsets.all(24),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Edit Card',
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              TextField(
-                controller: _titleController,
-                decoration: const InputDecoration(
-                  labelText: 'Title',
-                  border: OutlineInputBorder(),
-                ),
-                maxLines: 2,
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _descriptionController,
-                decoration: const InputDecoration(
-                  labelText: 'Description',
-                  border: OutlineInputBorder(),
-                  helperText: 'For quiz cards, separate items with |',
-                ),
-                maxLines: 4,
-              ),
-              const SizedBox(height: 16),
-              // Image preview if selected
-              if (_selectedImagePath != null)
-                Container(
-                  height: 200,
-                  width: double.infinity,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey[300]!),
-                    image: DecorationImage(
-                      image: FileImage(File(_selectedImagePath!)),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-              // Image picker buttons
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: _showImageSourceDialog,
-                      icon: const Icon(Icons.add_photo_alternate),
-                      label: const Text('Add Image'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF4CAF50),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                      ),
-                    ),
-                  ),
-                  if (_selectedImagePath != null) ...[
-                    const SizedBox(width: 12),
-                    IconButton(
-                      onPressed: () {
-                        setState(() {
-                          _selectedImagePath = null;
-                          _imageUrlController.clear();
-                        });
-                      },
-                      icon: const Icon(Icons.delete_outline),
-                      color: Colors.red,
-                      tooltip: 'Remove image',
-                    ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Or enter image URL:',
-                style: TextStyle(fontSize: 12, color: Colors.grey),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _imageUrlController,
-                decoration: const InputDecoration(
-                  labelText: 'Image URL (optional)',
-                  border: OutlineInputBorder(),
-                  hintText: 'https://example.com/image.jpg',
-                ),
-                enabled: _selectedImagePath == null,
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _tagController,
-                decoration: const InputDecoration(
-                  labelText: 'Tag (optional)',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _priorityController,
-                decoration: const InputDecoration(
-                  labelText: 'Priority (higher = shown first)',
-                  border: OutlineInputBorder(),
-                ),
-                keyboardType: TextInputType.number,
-              ),
-              const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: 12),
-                  ElevatedButton(
-                    onPressed: _saveChanges,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4CAF50),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
-                      ),
-                    ),
-                    child: const Text('Save Changes'),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+  Future<void> _pickImageFromGallery() async {
+    setState(() {
+      _isLoadingImage = true;
+    });
+
+    try {
+      final String? imagePath = await ImageService.pickImageFromGallery();
+      if (imagePath != null) {
+        setState(() {
+          _currentImageUrl = imagePath;
+        });
+      }
+    } catch (e) {
+      _showErrorSnackBar('Failed to select image: $e');
+    } finally {
+      setState(() {
+        _isLoadingImage = false;
+      });
+    }
+  }
+
+  Future<void> _deleteImage() async {
+    if (_currentImageUrl == null) return;
+
+    // Show confirmation dialog
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Delete Image'),
+          content: const Text('Are you sure you want to remove this image?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true) {
+      // Delete the image file if it's a local file
+      if (_currentImageUrl != null && !_currentImageUrl!.startsWith('http')) {
+        await ImageService.deleteImage(_currentImageUrl!);
+      }
+
+      setState(() {
+        _currentImageUrl = null;
+      });
+    }
+  }
+
+  void _showErrorSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: Colors.red),
     );
   }
 
   void _saveChanges() {
-    final updatedCard = widget.card.copyWith(
+    final updatedCard = FieldContentCard(
+      id: widget.card.id,
       title: _titleController.text,
       description: _descriptionController.text,
-      imageUrl: _imageUrlController.text.isEmpty
-          ? null
-          : _imageUrlController.text,
+      imageUrl: _currentImageUrl,
       tag: _tagController.text.isEmpty ? null : _tagController.text,
-      priority: int.tryParse(_priorityController.text) ?? widget.card.priority,
+      type: widget.card.type,
+      priority: widget.card.priority,
     );
 
-    context.read<FieldContentProvider>().updateCard(
-      widget.category,
-      widget.card.id,
-      updatedCard,
-    );
-
-    Navigator.pop(context);
-    ScaffoldMessenger.of(
+    Provider.of<FieldContentProvider>(
       context,
-    ).showSnackBar(const SnackBar(content: Text('Card updated successfully!')));
+      listen: false,
+    ).updateCard(widget.category, widget.card.id, updatedCard);
+
+    Navigator.of(context).pop();
   }
 }

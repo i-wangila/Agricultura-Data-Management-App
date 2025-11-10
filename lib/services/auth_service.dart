@@ -150,6 +150,9 @@ class AuthService {
       _mockUsers[userIndex]['phoneNumber'] = phoneNumber;
       _mockUsers[userIndex]['location'] = location;
 
+      // Get current user to preserve profile image
+      final currentUser = await getCurrentUser();
+
       // Create updated user object
       final updatedUser = User(
         id: _mockUsers[userIndex]['id']!,
@@ -159,6 +162,8 @@ class AuthService {
         location: location,
         createdAt: DateTime.parse(_mockUsers[userIndex]['createdAt']!),
         lastLoginAt: DateTime.now(),
+        profileImageBytes:
+            currentUser?.profileImageBytes, // Preserve profile image
       );
 
       // Save updated user data locally
@@ -299,8 +304,56 @@ class AuthService {
     }
   }
 
+  /// Remove profile image for the given user id.
+  /// Returns the updated User when successful, or null on failure.
+  Future<User?> removeProfileImage(String userId) async {
+    try {
+      // Try to get the current stored user
+      final prefs = await SharedPreferences.getInstance();
+      final userJson = prefs.getString(_userKey);
+
+      if (userJson == null) return null;
+
+      final userData = jsonDecode(userJson) as Map<String, dynamic>;
+
+      if (userData['id'] != userId) {
+        return null;
+      }
+
+      // Remove profile image bytes
+      userData.remove('profileImageBytes');
+      // Update lastLoginAt as a simple modification marker
+      userData['lastLoginAt'] = DateTime.now().toIso8601String();
+
+      await prefs.setString(_userKey, jsonEncode(userData));
+      await prefs.setBool(_isLoggedInKey, true);
+
+      // Build User object to return
+      final updatedUser = User.fromJson(userData);
+
+      // Update auth state stream so listeners see the change
+      _authStateController.add(AuthState.authenticated(updatedUser));
+
+      return updatedUser;
+    } catch (e) {
+      return null;
+    }
+  }
+
   Future<void> checkAuthState() async {
-    _authStateController.add(AuthState.unauthenticated());
+    try {
+      final isLoggedIn = await isAuthenticated();
+      if (isLoggedIn) {
+        final user = await getCurrentUser();
+        if (user != null) {
+          _authStateController.add(AuthState.authenticated(user));
+          return;
+        }
+      }
+      _authStateController.add(AuthState.unauthenticated());
+    } catch (e) {
+      _authStateController.add(AuthState.unauthenticated());
+    }
   }
 
   void dispose() {

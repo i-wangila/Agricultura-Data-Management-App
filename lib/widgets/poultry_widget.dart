@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'dart:io';
 import '../models/field_content_models.dart';
 import '../providers/field_content_provider.dart';
 import '../screens/fields/edit_field_card_dialog.dart';
@@ -93,32 +94,84 @@ class PoultryWidget extends StatelessWidget {
           children: [
             Stack(
               children: [
-                Container(
-                  height: 140,
-                  decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(12),
-                      topRight: Radius.circular(12),
+                GestureDetector(
+                  onTap: card.imageUrl == null
+                      ? () => _showEditDialog(context, card)
+                      : null,
+                  child: Container(
+                    height: 140,
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(12),
+                        topRight: Radius.circular(12),
+                      ),
+                      color: Colors.grey[200],
                     ),
-                    image: card.imageUrl != null
-                        ? DecorationImage(
-                            image: NetworkImage(card.imageUrl!),
-                            fit: BoxFit.cover,
+                    child: card.imageUrl != null
+                        ? ClipRRect(
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(12),
+                              topRight: Radius.circular(12),
+                            ),
+                            child: _buildImage(card.imageUrl!),
                           )
-                        : null,
-                    color: Colors.grey[300],
+                        : Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.add_photo_alternate,
+                                  size: 32,
+                                  color: Colors.grey[400],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Add Photo',
+                                  style: TextStyle(
+                                    color: Colors.grey[600],
+                                    fontSize: 10,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                   ),
                 ),
                 Positioned(
                   top: 8,
                   right: 8,
-                  child: IconButton(
-                    icon: const Icon(Icons.edit, color: Colors.white, size: 18),
-                    style: IconButton.styleFrom(
-                      backgroundColor: Colors.black.withValues(alpha: 0.5),
-                      padding: const EdgeInsets.all(8),
-                    ),
-                    onPressed: () => _showEditDialog(context, card),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(
+                          Icons.edit,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.black.withValues(alpha: 0.5),
+                          padding: const EdgeInsets.all(8),
+                        ),
+                        onPressed: () => _showEditDialog(context, card),
+                      ),
+                      if (card.imageUrl != null) ...[
+                        const SizedBox(width: 4),
+                        IconButton(
+                          icon: const Icon(
+                            Icons.delete,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                          style: IconButton.styleFrom(
+                            backgroundColor: Colors.red.withValues(alpha: 0.6),
+                            padding: const EdgeInsets.all(8),
+                          ),
+                          onPressed: () =>
+                              _showDeleteImageDialog(context, card),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ],
@@ -175,6 +228,82 @@ class PoultryWidget extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildImage(String imageUrl) {
+    if (imageUrl.startsWith('http')) {
+      return Image.network(
+        imageUrl,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: 140,
+        errorBuilder: (context, error, stackTrace) {
+          return _buildImageError();
+        },
+      );
+    } else {
+      return Image.file(
+        File(imageUrl),
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: 140,
+        errorBuilder: (context, error, stackTrace) {
+          return _buildImageError();
+        },
+      );
+    }
+  }
+
+  Widget _buildImageError() {
+    return Container(
+      width: double.infinity,
+      height: 140,
+      color: Colors.grey[300],
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.broken_image, size: 32, color: Colors.grey[500]),
+          const SizedBox(height: 4),
+          Text(
+            'Image not found',
+            style: TextStyle(color: Colors.grey[600], fontSize: 10),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showDeleteImageDialog(BuildContext context, FieldContentCard card) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Delete Image'),
+          content: const Text('Are you sure you want to remove this image?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                _deleteCardImage(context, card);
+              },
+              child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _deleteCardImage(BuildContext context, FieldContentCard card) {
+    final updatedCard = card.copyWith(imageUrl: null);
+    Provider.of<FieldContentProvider>(
+      context,
+      listen: false,
+    ).updateCard(FieldCategory.poultry, card.id, updatedCard);
   }
 
   void _showEditDialog(BuildContext context, FieldContentCard card) {

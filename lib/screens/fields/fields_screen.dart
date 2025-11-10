@@ -15,6 +15,7 @@ class FieldsScreen extends StatelessWidget {
         backgroundColor: Colors.white,
         foregroundColor: Colors.black87,
         elevation: 0,
+        automaticallyImplyLeading: false, // Remove the back button
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
