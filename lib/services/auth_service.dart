@@ -34,6 +34,7 @@ class AuthService {
         fullName: stored['fullName']!,
         email: stored['email']!,
         phoneNumber: stored['phoneNumber']!,
+        location: stored['location'],
         createdAt: DateTime.parse(stored['createdAt']!),
         lastLoginAt: DateTime.now(),
       );
@@ -100,6 +101,7 @@ class AuthService {
           fullName: _mockUsers[userIndex]['fullName']!,
           email: _mockUsers[userIndex]['email']!,
           phoneNumber: _mockUsers[userIndex]['phoneNumber']!,
+          location: _mockUsers[userIndex]['location'],
           createdAt: DateTime.parse(_mockUsers[userIndex]['createdAt']!),
           lastLoginAt: DateTime.parse(
             _mockUsers[userIndex]['lastLoginAt'] ??
@@ -117,6 +119,7 @@ class AuthService {
     required String fullName,
     required String email,
     required String phoneNumber,
+    String? location,
   }) async {
     try {
       // Simulate network delay
@@ -145,6 +148,7 @@ class AuthService {
       _mockUsers[userIndex]['fullName'] = fullName;
       _mockUsers[userIndex]['email'] = email;
       _mockUsers[userIndex]['phoneNumber'] = phoneNumber;
+      _mockUsers[userIndex]['location'] = location;
 
       // Create updated user object
       final updatedUser = User(
@@ -152,6 +156,7 @@ class AuthService {
         fullName: fullName,
         email: email,
         phoneNumber: phoneNumber,
+        location: location,
         createdAt: DateTime.parse(_mockUsers[userIndex]['createdAt']!),
         lastLoginAt: DateTime.now(),
       );
@@ -165,6 +170,47 @@ class AuthService {
       return AuthResult.success(updatedUser);
     } catch (e) {
       return AuthResult.failure('Failed to update profile. Please try again.');
+    }
+  }
+
+  Future<AuthResult> changePassword({
+    required String userId,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      // Simulate network delay
+      await Future.delayed(const Duration(seconds: 1));
+
+      // Find user in mock database
+      final userIndex = _mockUsers.indexWhere((user) => user['id'] == userId);
+
+      if (userIndex == -1) {
+        return AuthResult.failure('User not found');
+      }
+
+      // Verify current password
+      if (_mockUsers[userIndex]['password'] != currentPassword) {
+        return AuthResult.failure('Current password is incorrect');
+      }
+
+      // Update password in mock database
+      _mockUsers[userIndex]['password'] = newPassword;
+
+      // Create user object for success result
+      final user = User(
+        id: _mockUsers[userIndex]['id']!,
+        fullName: _mockUsers[userIndex]['fullName']!,
+        email: _mockUsers[userIndex]['email']!,
+        phoneNumber: _mockUsers[userIndex]['phoneNumber']!,
+        location: _mockUsers[userIndex]['location'],
+        createdAt: DateTime.parse(_mockUsers[userIndex]['createdAt']!),
+        lastLoginAt: DateTime.now(),
+      );
+
+      return AuthResult.success(user);
+    } catch (e) {
+      return AuthResult.failure('Failed to change password. Please try again.');
     }
   }
 
@@ -195,6 +241,7 @@ class AuthService {
         fullName: registration.fullName,
         email: registration.email,
         phoneNumber: registration.phoneNumber,
+        location: null, // New users don't have location initially
         createdAt: DateTime.parse(now),
         lastLoginAt: DateTime.now(),
       );

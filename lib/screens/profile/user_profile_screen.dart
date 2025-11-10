@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../providers/auth_provider.dart';
 import '../onboarding/onboarding_screen.dart';
+import '../settings/settings_screen.dart';
 
 class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({super.key});
@@ -152,6 +153,19 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 icon: Icons.upload_outlined,
                 text: 'Upload Photo',
                 onTap: _showImageSourceActionSheet,
+              ),
+              const SizedBox(height: 12),
+
+              _buildMenuOption(
+                context,
+                icon: Icons.settings_outlined,
+                text: 'Settings',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                  );
+                },
               ),
               const SizedBox(height: 12),
 

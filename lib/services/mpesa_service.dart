@@ -253,4 +253,58 @@ class MpesaService {
 
     return false;
   }
+
+  /// Verify M-Pesa payment using confirmation code
+  ///
+  /// This method simulates verification of M-Pesa payment
+  /// In a real implementation, you would verify with your backend
+  ///
+  /// Parameters:
+  /// - [mpesaCode]: M-Pesa confirmation code (e.g., QGH7X8Y9Z1)
+  /// - [phoneNumber]: Phone number that made the payment
+  /// - [amount]: Expected payment amount
+  ///
+  /// Returns:
+  /// - bool indicating if payment is valid
+  Future<bool> verifyPayment(
+    String mpesaCode,
+    String phoneNumber,
+    int amount,
+  ) async {
+    try {
+      // Simulate network delay
+      await Future.delayed(const Duration(seconds: 2));
+
+      // For demo purposes, we'll accept any code that:
+      // 1. Is 10 characters long
+      // 2. Contains only uppercase letters and numbers
+      // 3. Phone number is valid
+
+      if (mpesaCode.length != 10) {
+        return false;
+      }
+
+      if (!RegExp(r'^[A-Z0-9]+$').hasMatch(mpesaCode)) {
+        return false;
+      }
+
+      if (!isValidPhoneNumber(phoneNumber)) {
+        return false;
+      }
+
+      if (amount <= 0) {
+        return false;
+      }
+
+      // In a real app, you would:
+      // 1. Send the code to your backend
+      // 2. Backend would verify with M-Pesa API
+      // 3. Return verification result
+
+      // For demo, we'll return true for valid format codes
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
 }

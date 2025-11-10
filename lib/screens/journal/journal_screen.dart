@@ -12,6 +12,16 @@ class _JournalScreenState extends State<JournalScreen> {
   int selectedYear = 2025;
   int selectedMonth = 1; // 1 = January, 2 = February, etc.
 
+  // Edit mode state
+  bool isEditMode = false;
+
+  // Text controllers for editable content
+  late TextEditingController progressController;
+  late TextEditingController happyMemoriesController;
+  late TextEditingController foodDiaryController;
+  late TextEditingController todoController;
+  late TextEditingController gratefulController;
+
   // Tracker levels (1-5)
   Map<String, int> trackerLevels = {
     'HAPPINESS': 4,
@@ -34,9 +44,126 @@ class _JournalScreenState extends State<JournalScreen> {
     'WATER': false,
   };
 
+  @override
+  void initState() {
+    super.initState();
+    // Initialize controllers with default content
+    progressController = TextEditingController(
+      text: 'Today I made progress on...',
+    );
+    happyMemoriesController = TextEditingController(
+      text: 'Happy moments from today...',
+    );
+    foodDiaryController = TextEditingController(text: 'What I ate today...');
+    todoController = TextEditingController(
+      text: '• Task 1\n• Task 2\n• Task 3',
+    );
+    gratefulController = TextEditingController(
+      text: '• I am grateful for...\n• Something that made me smile...',
+    );
+  }
+
+  @override
+  void dispose() {
+    progressController.dispose();
+    happyMemoriesController.dispose();
+    foodDiaryController.dispose();
+    todoController.dispose();
+    gratefulController.dispose();
+    super.dispose();
+  }
+
   // Get number of days in the selected month
   int get daysInMonth {
     return DateTime(selectedYear, selectedMonth + 1, 0).day;
+  }
+
+  // Edit mode methods
+  void _enableEditMode() {
+    setState(() {
+      isEditMode = true;
+    });
+  }
+
+  void _saveChanges() {
+    // Here you would typically save to a database or local storage
+    // For now, we'll just show a success message and exit edit mode
+
+    // Show loading indicator briefly
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Row(
+          children: [
+            SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+              ),
+            ),
+            SizedBox(width: 12),
+            Text('Saving journal...'),
+          ],
+        ),
+        backgroundColor: Colors.blue,
+        duration: Duration(milliseconds: 800),
+      ),
+    );
+
+    // Simulate save delay
+    Future.delayed(const Duration(milliseconds: 800), () {
+      if (mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Row(
+              children: [
+                Icon(Icons.check_circle, color: Colors.white, size: 16),
+                SizedBox(width: 8),
+                Text('Journal saved successfully!'),
+              ],
+            ),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
+        );
+        setState(() {
+          isEditMode = false;
+        });
+      }
+    });
+  }
+
+  void _cancelEdit() {
+    // Show confirmation dialog
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Cancel Editing'),
+          content: const Text(
+            'Are you sure you want to cancel? Any unsaved changes will be lost.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Continue Editing'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                setState(() {
+                  isEditMode = false;
+                });
+              },
+              style: TextButton.styleFrom(foregroundColor: Colors.red),
+              child: const Text('Discard Changes'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   // Get month name
@@ -61,7 +188,51 @@ class _JournalScreenState extends State<JournalScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: isEditMode
+          ? const Color(0xFFF0F8FF)
+          : const Color(0xFFF5F5F5),
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        automaticallyImplyLeading: false,
+        actions: [
+          if (isEditMode) ...[
+            // Save button
+            IconButton(
+              onPressed: _saveChanges,
+              icon: const Icon(Icons.save, size: 20),
+              tooltip: 'Save',
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.green.withValues(alpha: 0.1),
+                foregroundColor: Colors.green,
+              ),
+            ),
+            const SizedBox(width: 8),
+            // Cancel button
+            IconButton(
+              onPressed: _cancelEdit,
+              icon: const Icon(Icons.close, size: 20),
+              tooltip: 'Cancel',
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.red.withValues(alpha: 0.1),
+                foregroundColor: Colors.red,
+              ),
+            ),
+          ] else ...[
+            // Edit button
+            IconButton(
+              onPressed: _enableEditMode,
+              icon: const Icon(Icons.edit, size: 20),
+              tooltip: 'Edit',
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.blue.withValues(alpha: 0.1),
+                foregroundColor: Colors.blue,
+              ),
+            ),
+          ],
+          const SizedBox(width: 16),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [
@@ -401,12 +572,13 @@ class _JournalScreenState extends State<JournalScreen> {
         Expanded(
           child: Column(
             children: [
-              _buildLinedCard('FEEDBACK', const Color(0xFFE8D4C4), 120),
+              _buildLinedCard('FEEDBACK', const Color(0xFFE8D4C4), 120, null),
               const SizedBox(height: 16),
               _buildLinedCard(
                 'TODAY\'S INTENTION',
                 const Color(0xFFE8C4C4),
                 100,
+                null,
               ),
               const SizedBox(height: 16),
               _buildToDoList(),
@@ -421,11 +593,22 @@ class _JournalScreenState extends State<JournalScreen> {
                 'I\'M GRATEFUL FOR',
                 const Color(0xFFE8E8D4),
                 120,
+                gratefulController,
               ),
               const SizedBox(height: 16),
-              _buildLinedCard('ACCOMPLISHMENTS', const Color(0xFFD8E8E8), 100),
+              _buildLinedCard(
+                'ACCOMPLISHMENTS',
+                const Color(0xFFD8E8E8),
+                100,
+                null,
+              ),
               const SizedBox(height: 16),
-              _buildLinedCard('DIFFICULTIES', const Color(0xFFE8C4B4), 100),
+              _buildLinedCard(
+                'DIFFICULTIES',
+                const Color(0xFFE8C4B4),
+                100,
+                null,
+              ),
             ],
           ),
         ),
@@ -433,7 +616,12 @@ class _JournalScreenState extends State<JournalScreen> {
     );
   }
 
-  Widget _buildLinedCard(String title, Color headerColor, double height) {
+  Widget _buildLinedCard(
+    String title,
+    Color headerColor,
+    double height,
+    TextEditingController? controller,
+  ) {
     final theme = Theme.of(context);
 
     return Container(
@@ -478,17 +666,23 @@ class _JournalScreenState extends State<JournalScreen> {
                 Padding(
                   padding: const EdgeInsets.all(10),
                   child: TextField(
+                    controller: controller,
                     maxLines: null,
                     expands: true,
+                    enabled: controller != null ? isEditMode : false,
                     decoration: InputDecoration(
                       border: InputBorder.none,
-                      hintText: '',
+                      hintText: isEditMode && controller != null
+                          ? 'Write here...'
+                          : '',
                       hintStyle: TextStyle(color: theme.hintColor),
                     ),
                     style: TextStyle(
                       fontSize: 10,
                       height: 1.8,
-                      color: theme.textTheme.bodyLarge?.color,
+                      color: (controller != null && isEditMode)
+                          ? theme.textTheme.bodyLarge?.color
+                          : theme.textTheme.bodyMedium?.color,
                     ),
                   ),
                 ),
@@ -538,17 +732,21 @@ class _JournalScreenState extends State<JournalScreen> {
             child: Padding(
               padding: const EdgeInsets.all(10),
               child: TextField(
+                controller: todoController,
                 maxLines: null,
                 expands: true,
+                enabled: isEditMode,
                 decoration: InputDecoration(
                   border: InputBorder.none,
-                  hintText: '1. \n2. \n3. \n4. \n5. \n6. ',
+                  hintText: isEditMode ? 'Add your tasks here...' : '',
                   hintStyle: TextStyle(color: theme.hintColor),
                 ),
                 style: TextStyle(
                   fontSize: 10,
                   height: 1.8,
-                  color: theme.textTheme.bodyLarge?.color,
+                  color: isEditMode
+                      ? theme.textTheme.bodyLarge?.color
+                      : theme.textTheme.bodyMedium?.color,
                 ),
               ),
             ),
@@ -596,16 +794,21 @@ class _JournalScreenState extends State<JournalScreen> {
             child: Padding(
               padding: const EdgeInsets.all(10),
               child: TextField(
+                controller: progressController,
                 maxLines: null,
                 expands: true,
+                enabled: isEditMode,
                 decoration: InputDecoration(
                   border: InputBorder.none,
+                  hintText: isEditMode ? 'Write about your progress...' : '',
                   hintStyle: TextStyle(color: theme.hintColor),
                 ),
                 style: TextStyle(
                   fontSize: 10,
                   height: 1.8,
-                  color: theme.textTheme.bodyLarge?.color,
+                  color: isEditMode
+                      ? theme.textTheme.bodyLarge?.color
+                      : theme.textTheme.bodyMedium?.color,
                 ),
               ),
             ),
@@ -653,17 +856,21 @@ class _JournalScreenState extends State<JournalScreen> {
             child: Padding(
               padding: const EdgeInsets.all(10),
               child: TextField(
+                controller: happyMemoriesController,
                 maxLines: null,
                 expands: true,
+                enabled: isEditMode,
                 decoration: InputDecoration(
                   border: InputBorder.none,
-                  hintText: '',
+                  hintText: isEditMode ? 'Write your action plan...' : '',
                   hintStyle: TextStyle(color: theme.hintColor),
                 ),
                 style: TextStyle(
                   fontSize: 10,
                   height: 1.8,
-                  color: theme.textTheme.bodyLarge?.color,
+                  color: isEditMode
+                      ? theme.textTheme.bodyLarge?.color
+                      : theme.textTheme.bodyMedium?.color,
                 ),
               ),
             ),
@@ -718,17 +925,21 @@ class _JournalScreenState extends State<JournalScreen> {
                 Padding(
                   padding: const EdgeInsets.all(10),
                   child: TextField(
+                    controller: foodDiaryController,
                     maxLines: null,
                     expands: true,
+                    enabled: isEditMode,
                     decoration: InputDecoration(
                       border: InputBorder.none,
-                      hintText: '',
+                      hintText: isEditMode ? 'Write your daily summary...' : '',
                       hintStyle: TextStyle(color: theme.hintColor),
                     ),
                     style: TextStyle(
                       fontSize: 10,
                       height: 1.8,
-                      color: theme.textTheme.bodyLarge?.color,
+                      color: isEditMode
+                          ? theme.textTheme.bodyLarge?.color
+                          : theme.textTheme.bodyMedium?.color,
                     ),
                   ),
                 ),

@@ -65,6 +65,7 @@ class AuthProvider extends ChangeNotifier {
     required String fullName,
     required String email,
     required String phoneNumber,
+    String? location,
   }) async {
     if (currentUser == null) {
       return AuthResult.failure('No user logged in');
@@ -77,6 +78,30 @@ class AuthProvider extends ChangeNotifier {
       fullName: fullName,
       email: email,
       phoneNumber: phoneNumber,
+      location: location,
+    );
+
+    if (!result.success) {
+      _setError(result.errorMessage!);
+    }
+
+    return result;
+  }
+
+  Future<AuthResult> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) async {
+    if (currentUser == null) {
+      return AuthResult.failure('No user logged in');
+    }
+
+    _setLoading();
+
+    final result = await _authService.changePassword(
+      userId: currentUser!.id,
+      currentPassword: currentPassword,
+      newPassword: newPassword,
     );
 
     if (!result.success) {

@@ -9,6 +9,7 @@ class User {
   final String fullName;
   final String email;
   final String phoneNumber;
+  final String? location;
   final DateTime createdAt;
   final DateTime lastLoginAt;
   final Uint8List? profileImageBytes;
@@ -18,6 +19,7 @@ class User {
     required this.fullName,
     required this.email,
     required this.phoneNumber,
+    this.location,
     required this.createdAt,
     required this.lastLoginAt,
     this.profileImageBytes,
@@ -35,6 +37,7 @@ class User {
       fullName: json['fullName'],
       email: json['email'],
       phoneNumber: json['phoneNumber'],
+      location: json['location'],
       createdAt: DateTime.parse(json['createdAt']),
       lastLoginAt: DateTime.parse(json['lastLoginAt']),
       profileImageBytes: json['profileImageBytes'] != null
@@ -49,6 +52,7 @@ class User {
       'fullName': fullName,
       'email': email,
       'phoneNumber': phoneNumber,
+      'location': location,
       'createdAt': createdAt.toIso8601String(),
       'lastLoginAt': lastLoginAt.toIso8601String(),
       'profileImageBytes': profileImageBytes?.toList(),
